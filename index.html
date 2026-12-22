@@ -44,6 +44,7 @@
 
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="#work">Selected Work</a>
+        <a href="#reels">Reels &amp; Films</a>
         <a href="#disciplines">Services</a>
         <a href="#about">About</a>
         <a href="#packages">Packages</a>
@@ -81,6 +82,7 @@
       <p class="mono-label">Navigation</p>
       <nav aria-label="Mobile navigation">
         <a href="#work" class="drawer-link">Selected Work</a>
+        <a href="#reels" class="drawer-link">Reels &amp; Films</a>
         <a href="#disciplines" class="drawer-link">Services</a>
         <a href="#about" class="drawer-link">About Studio</a>
         <a href="#packages" class="drawer-link">Packages</a>
@@ -158,6 +160,33 @@
         </div>
 
         <div class="portfolio-grid" id="portfolio-grid">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Reels & Motion Films -->
+    <section class="section reels-section" id="reels">
+      <div class="container">
+        <div class="section-header section-header-split">
+          <div>
+            <p class="eyebrow eyebrow-on-dark">CINEMA &amp; REELS · @SK_IMAGERY</p>
+            <h2 class="section-title">Watch our featured wedding reels &amp; BTS films.</h2>
+            <p class="section-lead section-lead-on-dark">
+              Click any reel below to play the Instagram film right here—from viral behind-the-scenes reactions to wedding prep guides.
+            </p>
+          </div>
+          <a
+            href="https://www.instagram.com/sk_imagery/reels/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline-light"
+          >
+            All Reels on Instagram &rarr;
+          </a>
+        </div>
+
+        <div class="reels-grid" id="reels-grid">
           <!-- Populated by app.js -->
         </div>
       </div>
@@ -493,9 +522,77 @@
           </div>
         </dl>
 
-        <button type="button" class="btn btn-primary btn-full" id="lightbox-inquire">
-          Inquire About a Similar Shoot
-        </button>
+        <div class="lightbox-actions">
+          <button type="button" class="btn btn-primary btn-full" id="lightbox-inquire">
+            Inquire About a Similar Shoot
+          </button>
+          <a
+            id="lightbox-ig-link"
+            href="https://www.instagram.com/sk_imagery/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline btn-full"
+          >
+            View on Instagram &rarr;
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Instagram Reel Video Modal -->
+  <div
+    class="lightbox reel-modal"
+    id="reel-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reel-modal-title"
+    hidden
+  >
+    <div class="lightbox-backdrop" id="reel-modal-backdrop"></div>
+    <div class="reel-dialog">
+      <button type="button" class="lightbox-close" id="reel-modal-close" aria-label="Close reel player">
+        &times;
+      </button>
+      <div class="reel-embed-wrap">
+        <iframe
+          id="reel-iframe"
+          title="SK Imagery Instagram Reel"
+          frameborder="0"
+          scrolling="no"
+          allowtransparency="true"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <aside class="lightbox-meta reel-meta">
+        <div>
+          <div class="lightbox-meta-top">
+            <span class="mono-label" id="reel-modal-tag">REEL · @SK_IMAGERY</span>
+            <span class="mono-label" id="reel-modal-date">2026</span>
+          </div>
+          <h3 class="lightbox-title" id="reel-modal-title">Reel Title</h3>
+          <p class="lightbox-story" id="reel-modal-caption"></p>
+        </div>
+
+        <div class="reel-nav-controls">
+          <button type="button" class="btn btn-outline btn-sm" id="reel-prev">&larr; Prev Reel</button>
+          <button type="button" class="btn btn-outline btn-sm" id="reel-next">Next Reel &rarr;</button>
+        </div>
+
+        <div class="lightbox-actions">
+          <button type="button" class="btn btn-primary btn-full" id="reel-inquire">
+            Book Cinematography Like This
+          </button>
+          <a
+            id="reel-ig-link"
+            href="https://www.instagram.com/sk_imagery/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline btn-full"
+          >
+            Open Directly on Instagram &rarr;
+          </a>
+        </div>
       </aside>
     </div>
   </div>

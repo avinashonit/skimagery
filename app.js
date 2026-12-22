@@ -1,5 +1,5 @@
 /**
- * SK Imagery (@sk_imagery) — Interactive Gallery, Lightbox & WhatsApp/Inquiry Workflow
+ * SK Imagery (@sk_imagery) — Interactive Gallery, Reels Player, Lightbox & Inquiry Workflow
  */
 
 (() => {
@@ -9,6 +9,7 @@
   let activeCategory = "all";
   let filteredItems = [...data.portfolio];
   let currentLightboxIndex = 0;
+  let currentReelIndex = 0;
 
   // DOM References
   const heroStatsEl = document.getElementById("hero-stats");
@@ -16,6 +17,7 @@
   const filtersEl = document.getElementById("portfolio-filters");
   const portfolioGridEl = document.getElementById("portfolio-grid");
   const portfolioCountEl = document.getElementById("portfolio-count");
+  const reelsGridEl = document.getElementById("reels-grid");
   const disciplinesGridEl = document.getElementById("disciplines-grid");
   const aboutParagraphsEl = document.getElementById("about-paragraphs");
   const processGridEl = document.getElementById("process-grid");
@@ -39,6 +41,21 @@
   const lightboxLighting = document.getElementById("lightbox-lighting");
   const lightboxDeliverables = document.getElementById("lightbox-deliverables");
   const lightboxInquireBtn = document.getElementById("lightbox-inquire");
+  const lightboxIgLink = document.getElementById("lightbox-ig-link");
+
+  // Reel Modal elements
+  const reelModalEl = document.getElementById("reel-modal");
+  const reelBackdrop = document.getElementById("reel-modal-backdrop");
+  const reelCloseBtn = document.getElementById("reel-modal-close");
+  const reelIframe = document.getElementById("reel-iframe");
+  const reelTagEl = document.getElementById("reel-modal-tag");
+  const reelDateEl = document.getElementById("reel-modal-date");
+  const reelTitleEl = document.getElementById("reel-modal-title");
+  const reelCaptionEl = document.getElementById("reel-modal-caption");
+  const reelPrevBtn = document.getElementById("reel-prev");
+  const reelNextBtn = document.getElementById("reel-next");
+  const reelInquireBtn = document.getElementById("reel-inquire");
+  const reelIgLink = document.getElementById("reel-ig-link");
 
   // Navigation & Drawer
   const menuToggle = document.getElementById("menu-toggle");
@@ -98,6 +115,36 @@
     stripEl.innerHTML = data.marqueeItems
       .map((item) => `<span class="strip-item">${item}</span>`)
       .join("");
+
+    if (reelsGridEl && Array.isArray(data.reels)) {
+      reelsGridEl.innerHTML = data.reels
+        .map(
+          (reel, index) => `
+            <article
+              class="reel-card"
+              data-reel-index="${index}"
+              tabindex="0"
+              role="button"
+              aria-label="Play ${reel.title} Instagram Reel"
+            >
+              <div class="reel-poster">
+                <img src="${reel.cover}" alt="${reel.alt}" />
+                <div class="reel-poster-shade">
+                  <span class="reel-badge">${reel.tag}</span>
+                  <span class="reel-play-pill">&#9654; Watch Reel</span>
+                  <span class="mono-label" style="color:#fff;opacity:0.85;">${reel.date}</span>
+                </div>
+              </div>
+              <div class="reel-body">
+                <span class="mono-label">@sk_imagery · Reel</span>
+                <h3>${reel.title}</h3>
+                <p>${reel.caption}</p>
+              </div>
+            </article>
+          `
+        )
+        .join("");
+    }
 
     disciplinesGridEl.innerHTML = data.disciplines
       .map(
@@ -293,6 +340,7 @@
     lightboxCamera.textContent = item.camera;
     lightboxLighting.textContent = item.lighting;
     lightboxDeliverables.textContent = item.deliverables;
+    lightboxIgLink.href = item.instagramUrl || data.studio.instagramUrl;
   }
 
   function openLightbox(index) {
@@ -333,13 +381,6 @@
   lightboxPrev.addEventListener("click", () => stepLightbox(-1));
   lightboxNext.addEventListener("click", () => stepLightbox(1));
 
-  document.addEventListener("keydown", (event) => {
-    if (lightboxEl.hidden) return;
-    if (event.key === "Escape") closeLightbox();
-    if (event.key === "ArrowLeft") stepLightbox(-1);
-    if (event.key === "ArrowRight") stepLightbox(1);
-  });
-
   lightboxInquireBtn.addEventListener("click", () => {
     const item = filteredItems[currentLightboxIndex];
     closeLightbox();
@@ -357,6 +398,87 @@
     }
     document.getElementById("inquire").scrollIntoView({ behavior: "smooth" });
     setTimeout(() => document.getElementById("client-name").focus(), 450);
+  });
+
+  /* ------------------------------------------------------------------------
+     Instagram Reel Embed Modal Player
+     ------------------------------------------------------------------------ */
+  function updateReelModal() {
+    const reel = data.reels[currentReelIndex];
+    if (!reel) return;
+
+    reelTagEl.textContent = reel.tag;
+    reelDateEl.textContent = reel.date;
+    reelTitleEl.textContent = reel.title;
+    reelCaptionEl.textContent = reel.caption;
+    reelIgLink.href = reel.url;
+    reelIframe.src = reel.embedUrl;
+  }
+
+  function openReelModal(index) {
+    currentReelIndex = index;
+    updateReelModal();
+    reelModalEl.hidden = false;
+    document.body.style.overflow = "hidden";
+    reelCloseBtn.focus();
+  }
+
+  function closeReelModal() {
+    reelModalEl.hidden = true;
+    reelIframe.removeAttribute("src");
+    document.body.style.overflow = "";
+  }
+
+  function stepReel(delta) {
+    if (!data.reels || !data.reels.length) return;
+    currentReelIndex = (currentReelIndex + delta + data.reels.length) % data.reels.length;
+    updateReelModal();
+  }
+
+  if (reelsGridEl) {
+    reelsGridEl.addEventListener("click", (event) => {
+      const card = event.target.closest(".reel-card");
+      if (!card) return;
+      openReelModal(Number(card.dataset.reelIndex));
+    });
+
+    reelsGridEl.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const card = event.target.closest(".reel-card");
+      if (!card) return;
+      event.preventDefault();
+      openReelModal(Number(card.dataset.reelIndex));
+    });
+  }
+
+  reelCloseBtn.addEventListener("click", closeReelModal);
+  reelBackdrop.addEventListener("click", closeReelModal);
+  reelPrevBtn.addEventListener("click", () => stepReel(-1));
+  reelNextBtn.addEventListener("click", () => stepReel(1));
+
+  reelInquireBtn.addEventListener("click", () => {
+    const reel = data.reels[currentReelIndex];
+    closeReelModal();
+    disciplineSelect.value = "Cinematography";
+    if (reel) {
+      notesTextarea.value = `Looking for wedding / reel cinematography like "${reel.title}" (${reel.url}).`;
+    }
+    document.getElementById("inquire").scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => document.getElementById("client-name").focus(), 450);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!lightboxEl.hidden) {
+      if (event.key === "Escape") closeLightbox();
+      if (event.key === "ArrowLeft") stepLightbox(-1);
+      if (event.key === "ArrowRight") stepLightbox(1);
+      return;
+    }
+    if (!reelModalEl.hidden) {
+      if (event.key === "Escape") closeReelModal();
+      if (event.key === "ArrowLeft") stepReel(-1);
+      if (event.key === "ArrowRight") stepReel(1);
+    }
   });
 
   /* ------------------------------------------------------------------------

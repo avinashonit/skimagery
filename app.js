@@ -1,0 +1,526 @@
+/**
+ * SK Imagery (@sk_imagery) — Interactive Gallery, Lightbox & WhatsApp/Inquiry Workflow
+ */
+
+(() => {
+  const data = window.SK_DATA;
+  if (!data) return;
+
+  let activeCategory = "all";
+  let filteredItems = [...data.portfolio];
+  let currentLightboxIndex = 0;
+
+  // DOM References
+  const heroStatsEl = document.getElementById("hero-stats");
+  const stripEl = document.getElementById("editorial-strip");
+  const filtersEl = document.getElementById("portfolio-filters");
+  const portfolioGridEl = document.getElementById("portfolio-grid");
+  const portfolioCountEl = document.getElementById("portfolio-count");
+  const disciplinesGridEl = document.getElementById("disciplines-grid");
+  const aboutParagraphsEl = document.getElementById("about-paragraphs");
+  const processGridEl = document.getElementById("process-grid");
+  const packagesGridEl = document.getElementById("packages-grid");
+  const testimonialsGridEl = document.getElementById("testimonials-grid");
+  const faqListEl = document.getElementById("faq-list");
+
+  // Lightbox elements
+  const lightboxEl = document.getElementById("lightbox");
+  const lightboxBackdrop = document.getElementById("lightbox-backdrop");
+  const lightboxClose = document.getElementById("lightbox-close");
+  const lightboxPrev = document.getElementById("lightbox-prev");
+  const lightboxNext = document.getElementById("lightbox-next");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxCounter = document.getElementById("lightbox-counter");
+  const lightboxCategory = document.getElementById("lightbox-category");
+  const lightboxTitle = document.getElementById("lightbox-title");
+  const lightboxLocation = document.getElementById("lightbox-location");
+  const lightboxStory = document.getElementById("lightbox-story");
+  const lightboxCamera = document.getElementById("lightbox-camera");
+  const lightboxLighting = document.getElementById("lightbox-lighting");
+  const lightboxDeliverables = document.getElementById("lightbox-deliverables");
+  const lightboxInquireBtn = document.getElementById("lightbox-inquire");
+
+  // Navigation & Drawer
+  const menuToggle = document.getElementById("menu-toggle");
+  const mobileDrawer = document.getElementById("mobile-drawer");
+  const drawerLinks = document.querySelectorAll(".drawer-link");
+  const navLinks = document.querySelectorAll(".desktop-nav a");
+
+  // Inquiry Form
+  const inquiryForm = document.getElementById("inquiry-form");
+  const inquirySuccess = document.getElementById("inquiry-success");
+  const formError = document.getElementById("form-error");
+  const disciplineSelect = document.getElementById("shoot-discipline");
+  const packageSelect = document.getElementById("shoot-package");
+  const notesTextarea = document.getElementById("shoot-notes");
+  const copyPhoneBtn = document.getElementById("copy-phone-btn");
+  const copySummaryBtn = document.getElementById("copy-summary-btn");
+  const resetFormBtn = document.getElementById("reset-form-btn");
+
+  /* ------------------------------------------------------------------------
+     Hydrate Studio Metadata & Static Sections from SK_DATA
+     ------------------------------------------------------------------------ */
+  function hydrateStudioContent() {
+    document.getElementById("hero-eyebrow").textContent = data.hero.eyebrow;
+    document.getElementById("hero-lead").textContent = data.studio.subtitle;
+    document.getElementById("hero-image").src = data.hero.image;
+    document.getElementById("hero-image").alt = data.hero.imageAlt;
+    document.getElementById("hero-caption-code").textContent = data.hero.captionCode;
+    document.getElementById("hero-caption-text").textContent = data.hero.captionText;
+
+    document.getElementById("drawer-address").textContent = data.studio.address;
+    document.getElementById("drawer-phone").textContent = data.studio.phone;
+    document.getElementById("contact-address").textContent = data.studio.address;
+    document.getElementById("contact-regions").textContent = data.studio.regions;
+
+    const phoneLink = document.getElementById("contact-phone-link");
+    phoneLink.textContent = data.studio.phone;
+    phoneLink.href = data.studio.phoneHref;
+
+    document.getElementById("contact-hours").textContent = data.studio.hours;
+    document.getElementById("contact-ig-link").href = data.studio.instagramUrl;
+    document.getElementById("contact-founder-link").href = data.studio.founderUrl;
+    document.getElementById("about-ig-link").href = data.studio.instagramUrl;
+    document.getElementById("footer-instagram").href = data.studio.instagramUrl;
+    document.getElementById("current-year").textContent = String(new Date().getFullYear());
+
+    heroStatsEl.innerHTML = data.studio.stats
+      .map(
+        (stat) => `
+          <div>
+            <dt>${stat.value}</dt>
+            <dd>${stat.label}</dd>
+          </div>
+        `
+      )
+      .join("");
+
+    stripEl.innerHTML = data.marqueeItems
+      .map((item) => `<span class="strip-item">${item}</span>`)
+      .join("");
+
+    disciplinesGridEl.innerHTML = data.disciplines
+      .map(
+        (item) => `
+          <article class="discipline-card reveal">
+            <div>
+              <span class="discipline-num">${item.number}</span>
+              <h3>${item.title}</h3>
+              <p>${item.summary}</p>
+            </div>
+            <div>
+              <ul class="discipline-bullets">
+                ${item.bullets.map((bullet) => `<li>${bullet}</li>`).join("")}
+              </ul>
+            </div>
+          </article>
+        `
+      )
+      .join("");
+
+    document.getElementById("about-eyebrow").textContent = data.about.eyebrow;
+    document.getElementById("about-heading").textContent = data.about.heading;
+    document.getElementById("about-image").src = data.about.image;
+    document.getElementById("about-image").alt = data.about.imageAlt;
+
+    aboutParagraphsEl.innerHTML = data.about.paragraphs
+      .map((p) => `<p>${p}</p>`)
+      .join("");
+
+    processGridEl.innerHTML = data.about.process
+      .map(
+        (step) => `
+          <div class="process-item">
+            <span class="mono-label">${step.step}</span>
+            <h4>${step.title}</h4>
+            <p>${step.detail}</p>
+          </div>
+        `
+      )
+      .join("");
+
+    packagesGridEl.innerHTML = data.packages
+      .map(
+        (pkg) => `
+          <article class="package-card ${pkg.featured ? "is-featured" : ""} reveal">
+            ${pkg.badge ? `<span class="package-badge">${pkg.badge}</span>` : ""}
+            <div>
+              <h3 class="package-name">${pkg.name}</h3>
+              <div class="package-price-row">
+                <span class="package-price">${pkg.price}</span>
+                <span class="package-unit">${pkg.unit}</span>
+              </div>
+              <p class="package-desc">${pkg.description}</p>
+            </div>
+            <ul class="package-features">
+              ${pkg.features.map((feat) => `<li>${feat}</li>`).join("")}
+            </ul>
+            <button
+              type="button"
+              class="btn btn-outline btn-full select-package-btn"
+              data-package="${pkg.name}"
+            >
+              Select &amp; Inquire
+            </button>
+          </article>
+        `
+      )
+      .join("");
+
+    testimonialsGridEl.innerHTML = data.testimonials
+      .map(
+        (item) => `
+          <figure class="testimonial-card reveal">
+            <blockquote class="testimonial-quote">&ldquo;${item.quote}&rdquo;</blockquote>
+            <figcaption>
+              <p class="testimonial-author">${item.author}</p>
+              <p class="testimonial-context">${item.context}</p>
+            </figcaption>
+          </figure>
+        `
+      )
+      .join("");
+
+    faqListEl.innerHTML = data.faqs
+      .map(
+        (faq, idx) => `
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger"
+              aria-expanded="${idx === 0 ? "true" : "false"}"
+              aria-controls="faq-panel-${idx}"
+            >
+              <span>${faq.question}</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq-panel-${idx}" ${idx === 0 ? "" : "hidden"}>
+              <p>${faq.answer}</p>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     Portfolio Filters & Grid Rendering
+     ------------------------------------------------------------------------ */
+  function renderFilters() {
+    filtersEl.innerHTML = data.categories
+      .map(
+        (cat) => `
+          <button
+            type="button"
+            role="tab"
+            class="filter-btn ${cat.id === activeCategory ? "is-active" : ""}"
+            aria-selected="${cat.id === activeCategory ? "true" : "false"}"
+            data-category="${cat.id}"
+          >
+            ${cat.label}
+          </button>
+        `
+      )
+      .join("");
+  }
+
+  function renderPortfolio() {
+    filteredItems =
+      activeCategory === "all"
+        ? [...data.portfolio]
+        : data.portfolio.filter((item) => item.category === activeCategory);
+
+    portfolioCountEl.textContent = `${filteredItems.length} ${
+      filteredItems.length === 1 ? "Frame" : "Frames"
+    }`;
+
+    portfolioGridEl.innerHTML = filteredItems
+      .map(
+        (item, index) => `
+          <figure
+            class="portfolio-card"
+            data-aspect="${item.aspect}"
+            data-index="${index}"
+            tabindex="0"
+            role="button"
+            aria-label="Open ${item.title} in gallery viewer"
+          >
+            <div class="portfolio-card-media">
+              <img src="${item.image}" alt="${item.alt}" />
+              <div class="portfolio-card-overlay">
+                <span>${item.camera}</span>
+                <span>View &rarr;</span>
+              </div>
+            </div>
+            <figcaption class="portfolio-card-body">
+              <div class="portfolio-card-meta">
+                <span class="mono-label">${item.categoryLabel}</span>
+                <span class="mono-label">${item.year}</span>
+              </div>
+              <h3 class="portfolio-card-title">${item.title}</h3>
+              <p class="portfolio-card-location">${item.location}</p>
+            </figcaption>
+          </figure>
+        `
+      )
+      .join("");
+  }
+
+  filtersEl.addEventListener("click", (event) => {
+    const btn = event.target.closest(".filter-btn");
+    if (!btn) return;
+    activeCategory = btn.dataset.category;
+    renderFilters();
+    renderPortfolio();
+  });
+
+  /* ------------------------------------------------------------------------
+     Editorial Lightbox Modal
+     ------------------------------------------------------------------------ */
+  function updateLightboxContent() {
+    const item = filteredItems[currentLightboxIndex];
+    if (!item) return;
+
+    lightboxImg.src = item.image;
+    lightboxImg.alt = item.alt;
+    lightboxCounter.textContent = `${String(currentLightboxIndex + 1).padStart(2, "0")} / ${String(
+      filteredItems.length
+    ).padStart(2, "0")}`;
+    lightboxCategory.textContent = item.categoryLabel;
+    lightboxTitle.textContent = item.title;
+    lightboxLocation.textContent = `${item.location} · ${item.year}`;
+    lightboxStory.textContent = item.story;
+    lightboxCamera.textContent = item.camera;
+    lightboxLighting.textContent = item.lighting;
+    lightboxDeliverables.textContent = item.deliverables;
+  }
+
+  function openLightbox(index) {
+    currentLightboxIndex = index;
+    updateLightboxContent();
+    lightboxEl.hidden = false;
+    document.body.style.overflow = "hidden";
+    lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    lightboxEl.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function stepLightbox(delta) {
+    if (!filteredItems.length) return;
+    currentLightboxIndex = (currentLightboxIndex + delta + filteredItems.length) % filteredItems.length;
+    updateLightboxContent();
+  }
+
+  portfolioGridEl.addEventListener("click", (event) => {
+    const card = event.target.closest(".portfolio-card");
+    if (!card) return;
+    openLightbox(Number(card.dataset.index));
+  });
+
+  portfolioGridEl.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest(".portfolio-card");
+    if (!card) return;
+    event.preventDefault();
+    openLightbox(Number(card.dataset.index));
+  });
+
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightboxBackdrop.addEventListener("click", closeLightbox);
+  lightboxPrev.addEventListener("click", () => stepLightbox(-1));
+  lightboxNext.addEventListener("click", () => stepLightbox(1));
+
+  document.addEventListener("keydown", (event) => {
+    if (lightboxEl.hidden) return;
+    if (event.key === "Escape") closeLightbox();
+    if (event.key === "ArrowLeft") stepLightbox(-1);
+    if (event.key === "ArrowRight") stepLightbox(1);
+  });
+
+  lightboxInquireBtn.addEventListener("click", () => {
+    const item = filteredItems[currentLightboxIndex];
+    closeLightbox();
+
+    const categoryMap = {
+      weddings: "Weddings",
+      prewedding: "Pre-Wedding",
+      family: "Baby Shoot",
+      corporate: "Corporate",
+      cinematography: "Cinematography"
+    };
+    if (item && categoryMap[item.category]) {
+      disciplineSelect.value = categoryMap[item.category];
+      notesTextarea.value = `Interested in a shoot inspired by "${item.title}" (${item.location}).`;
+    }
+    document.getElementById("inquire").scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => document.getElementById("client-name").focus(), 450);
+  });
+
+  /* ------------------------------------------------------------------------
+     Package Selection Pre-Fill
+     ------------------------------------------------------------------------ */
+  packagesGridEl.addEventListener("click", (event) => {
+    const btn = event.target.closest(".select-package-btn");
+    if (!btn) return;
+    const pkgName = btn.dataset.package;
+    packageSelect.value = pkgName;
+
+    if (pkgName.includes("Baby")) {
+      disciplineSelect.value = "Pre-Wedding";
+    } else if (pkgName.includes("Weddings")) {
+      disciplineSelect.value = "Weddings";
+    } else if (pkgName.includes("Corporate")) {
+      disciplineSelect.value = "Corporate";
+    }
+
+    inquirySuccess.hidden = true;
+    inquiryForm.hidden = false;
+    document.getElementById("inquire").scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => document.getElementById("client-name").focus(), 450);
+  });
+
+  /* ------------------------------------------------------------------------
+     FAQ Accordion
+     ------------------------------------------------------------------------ */
+  faqListEl.addEventListener("click", (event) => {
+    const trigger = event.target.closest(".faq-trigger");
+    if (!trigger) return;
+    const expanded = trigger.getAttribute("aria-expanded") === "true";
+    const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+
+    trigger.setAttribute("aria-expanded", String(!expanded));
+    panel.hidden = expanded;
+  });
+
+  /* ------------------------------------------------------------------------
+     Mobile Drawer & Active Nav State
+     ------------------------------------------------------------------------ */
+  function setDrawerOpen(open) {
+    menuToggle.setAttribute("aria-expanded", String(open));
+    mobileDrawer.setAttribute("aria-hidden", String(!open));
+    mobileDrawer.classList.toggle("is-open", open);
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+
+  menuToggle.addEventListener("click", () => {
+    const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+    setDrawerOpen(!isOpen);
+  });
+
+  drawerLinks.forEach((link) => {
+    link.addEventListener("click", () => setDrawerOpen(false));
+  });
+
+  /* ------------------------------------------------------------------------
+     Copy Number & WhatsApp Inquiry Brief Builder
+     ------------------------------------------------------------------------ */
+  async function copyText(text, button, defaultLabel) {
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "Copied!";
+      setTimeout(() => {
+        button.textContent = defaultLabel;
+      }, 1800);
+    } catch {
+      button.textContent = "Copy manually";
+    }
+  }
+
+  copyPhoneBtn.addEventListener("click", () => {
+    copyText(data.studio.phone, copyPhoneBtn, "Copy Number");
+  });
+
+  inquiryForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    formError.hidden = true;
+
+    const formData = new FormData(inquiryForm);
+    const name = String(formData.get("name") || "").trim();
+    const contact = String(formData.get("contact") || "").trim();
+    const discipline = String(formData.get("discipline") || "").trim();
+    const pkg = String(formData.get("package") || "").trim();
+    const date = String(formData.get("date") || "").trim() || "Flexible";
+    const location = String(formData.get("location") || "").trim() || "Chandigarh / Jind";
+    const notes = String(formData.get("notes") || "").trim();
+
+    if (!name || !contact || !notes) {
+      formError.textContent = "Please enter your name, phone/email, and a short note about your shoot.";
+      formError.hidden = false;
+      return;
+    }
+
+    const briefText = [
+      `SK Imagery (@sk_imagery) — New Inquiry`,
+      `Client: ${name}`,
+      `Contact: ${contact}`,
+      `Shoot Type: ${discipline}`,
+      `Package: ${pkg}`,
+      `Date: ${date}`,
+      `City / Venue: ${location}`,
+      `Notes: ${notes}`
+    ].join("\n");
+
+    document.getElementById("summary-name").textContent = name;
+    document.getElementById("summary-discipline").textContent = discipline;
+    document.getElementById("summary-box").textContent = briefText;
+
+    const waText = encodeURIComponent(briefText);
+    document.getElementById("whatsapp-launch").href = `https://wa.me/918295391977?text=${waText}`;
+
+    copySummaryBtn.onclick = () => copyText(briefText, copySummaryBtn, "Copy Brief");
+
+    inquiryForm.hidden = true;
+    inquirySuccess.hidden = false;
+  });
+
+  resetFormBtn.addEventListener("click", () => {
+    inquirySuccess.hidden = true;
+    inquiryForm.hidden = false;
+  });
+
+  /* ------------------------------------------------------------------------
+     Scroll Reveal & Section Highlighting
+     ------------------------------------------------------------------------ */
+  function initObservers() {
+    const revealEls = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      revealEls.forEach((el) => revealObserver.observe(el));
+
+      const sections = document.querySelectorAll("main section[id]");
+      const navObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.id;
+            navLinks.forEach((link) => {
+              link.classList.toggle("is-active", link.getAttribute("href") === `#${id}`);
+            });
+          });
+        },
+        { rootMargin: "-35% 0px -55% 0px" }
+      );
+      sections.forEach((sec) => navObserver.observe(sec));
+    } else {
+      revealEls.forEach((el) => el.classList.add("is-visible"));
+    }
+  }
+
+  hydrateStudioContent();
+  renderFilters();
+  renderPortfolio();
+  initObservers();
+})();

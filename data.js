@@ -350,51 +350,51 @@ window.SK_DATA = {
     ]
   },
 
-  packages: [
+  deliverables: [
     {
-      id: "prewedding-baby",
-      name: "Pre-Wedding & Baby Session",
-      price: "₹18,000",
-      unit: "starting guide",
+      id: "gallery-preview",
+      tag: "Digital Archive",
+      name: "48-Hour Sneak Peeks & Gallery",
       featured: false,
+      coverageValue: "Stills Only",
       description:
-        "Thoughtfully paced sessions for pre-wedding stories, newborn milestones, maternity, or family portraits.",
+        "Relive your celebration almost immediately with curated sneak peeks and a private online vault.",
       features: [
-        "2–4 hours on location in Chandigarh, Jind, or studio",
-        "Concept, wardrobe & golden-hour timing guidance",
-        "35+ hand-retouched editorial frames",
-        "Optional 60s cinematic teaser reel add-on"
+        "Curated 48-hour highlight frames ready to share",
+        "Password-protected high-resolution online gallery",
+        "Print-ready downloads & mobile-optimized crops",
+        "Hand-toned color consistency across every ritual"
       ]
     },
     {
-      id: "weddings-cinema",
-      name: "Weddings & Cinematography",
-      price: "₹65,000",
-      unit: "per day · starting",
+      id: "cinema-reels",
+      tag: "Signature Motion",
+      name: "4K Cinema Films & Viral Reels",
       featured: true,
-      badge: "Signature",
+      badge: "Client Favorite",
+      coverageValue: "Stills + 4K Cinematography",
       description:
-        "Complete stills + 4K cinematography coverage for intimate celebrations, engagement/roka, and full weddings.",
+        "Emotion-first storytelling combining stabilized 4K wedding films with crisp social reels.",
       features: [
-        "Candid + traditional photographers & 4K gimbal cinematographer",
-        "Full-day ceremony, bridal entry & reception coverage",
-        "400+ color-graded stills + cinematic highlight & BTS reels",
-        "48-hour preview gallery & bespoke wedding album options"
+        "Multi-camera 4K gimbal & prime lens cinematography",
+        "Clean ceremony vows, speeches & ambient audio capture",
+        "Vertical Instagram Reels + full-length feature film",
+        "Behind-the-scenes energy blended with timeless pacing"
       ]
     },
     {
-      id: "corporate-brand",
-      name: "Corporate & Stage Events",
-      price: "₹32,000",
-      unit: "half-day · starting",
+      id: "heirloom-albums",
+      tag: "Tactile Keepsake",
+      name: "Linen Albums & Fine-Art Prints",
       featured: false,
+      coverageValue: "Full Multi-Day Wedding",
       description:
-        "Tailored visual production for corporate summits, stage hosts, brand launches, and executive portraits.",
+        "Tangible family heirlooms crafted to hold your portraits and wedding stories off the screen.",
       features: [
-        "Pre-event shot list & brand tone alignment",
-        "Same-day press selects for urgent social/PR posts",
-        "High-res stills + vertical/horizontal event reels",
-        "Full commercial digital & print usage rights"
+        "Custom-designed lay-flat wedding photobooks",
+        "Deep crimson velvet & natural linen keepsake boxes",
+        "Archival color-accurate prints built to last decades",
+        "Dedicated pre-shoot shot list for must-have family frames"
       ]
     }
   ],
@@ -427,7 +427,7 @@ window.SK_DATA = {
         "We operate actively across Chandigarh Tricity (Mohali, Panchkula) and our Jind base in Haryana, and regularly travel across Punjab, Delhi NCR, Shimla, Kasauli, Udaipur, and destination venues worldwide."
     },
     {
-      question: "Do you handle both photography and cinematography in one package?",
+      question: "Do you handle both photography and cinematography together?",
       answer:
         "Yes! Most of our wedding, pre-wedding, and corporate clients book our integrated stills + 4K gimbal cinematography crew so lighting, framing, and timelines move together smoothly."
     },

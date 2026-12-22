@@ -21,7 +21,7 @@
   const disciplinesGridEl = document.getElementById("disciplines-grid");
   const aboutParagraphsEl = document.getElementById("about-paragraphs");
   const processGridEl = document.getElementById("process-grid");
-  const packagesGridEl = document.getElementById("packages-grid");
+  const deliverablesGridEl = document.getElementById("deliverables-grid");
   const testimonialsGridEl = document.getElementById("testimonials-grid");
   const faqListEl = document.getElementById("faq-list");
 
@@ -68,7 +68,7 @@
   const inquirySuccess = document.getElementById("inquiry-success");
   const formError = document.getElementById("form-error");
   const disciplineSelect = document.getElementById("shoot-discipline");
-  const packageSelect = document.getElementById("shoot-package");
+  const coverageSelect = document.getElementById("shoot-coverage");
   const notesTextarea = document.getElementById("shoot-notes");
   const copyPhoneBtn = document.getElementById("copy-phone-btn");
   const copySummaryBtn = document.getElementById("copy-summary-btn");
@@ -186,28 +186,26 @@
       )
       .join("");
 
-    packagesGridEl.innerHTML = data.packages
+    deliverablesGridEl.innerHTML = data.deliverables
       .map(
-        (pkg) => `
-          <article class="package-card ${pkg.featured ? "is-featured" : ""} reveal">
-            ${pkg.badge ? `<span class="package-badge">${pkg.badge}</span>` : ""}
+        (item) => `
+          <article class="deliverable-card ${item.featured ? "is-featured" : ""} reveal">
+            ${item.badge ? `<span class="deliverable-badge">${item.badge}</span>` : ""}
             <div>
-              <h3 class="package-name">${pkg.name}</h3>
-              <div class="package-price-row">
-                <span class="package-price">${pkg.price}</span>
-                <span class="package-unit">${pkg.unit}</span>
-              </div>
-              <p class="package-desc">${pkg.description}</p>
+              <span class="mono-label deliverable-tag">${item.tag}</span>
+              <h3 class="deliverable-name">${item.name}</h3>
+              <p class="deliverable-desc">${item.description}</p>
             </div>
-            <ul class="package-features">
-              ${pkg.features.map((feat) => `<li>${feat}</li>`).join("")}
+            <ul class="deliverable-features">
+              ${item.features.map((feat) => `<li>${feat}</li>`).join("")}
             </ul>
             <button
               type="button"
-              class="btn btn-outline btn-full select-package-btn"
-              data-package="${pkg.name}"
+              class="btn btn-outline btn-full select-coverage-btn"
+              data-coverage="${item.coverageValue}"
+              data-title="${item.name}"
             >
-              Select &amp; Inquire
+              Request Custom Quote
             </button>
           </article>
         `
@@ -482,21 +480,18 @@
   });
 
   /* ------------------------------------------------------------------------
-     Package Selection Pre-Fill
+     Deliverable Quote Pre-Fill
      ------------------------------------------------------------------------ */
-  packagesGridEl.addEventListener("click", (event) => {
-    const btn = event.target.closest(".select-package-btn");
+  deliverablesGridEl.addEventListener("click", (event) => {
+    const btn = event.target.closest(".select-coverage-btn");
     if (!btn) return;
-    const pkgName = btn.dataset.package;
-    packageSelect.value = pkgName;
-
-    if (pkgName.includes("Baby")) {
-      disciplineSelect.value = "Pre-Wedding";
-    } else if (pkgName.includes("Weddings")) {
+    coverageSelect.value = btn.dataset.coverage;
+    if (btn.dataset.coverage === "Stills + 4K Cinematography") {
+      disciplineSelect.value = "Cinematography";
+    } else if (btn.dataset.coverage === "Full Multi-Day Wedding") {
       disciplineSelect.value = "Weddings";
-    } else if (pkgName.includes("Corporate")) {
-      disciplineSelect.value = "Corporate";
     }
+    notesTextarea.value = `Interested in "${btn.dataset.title}" — please share availability and a custom quote.`;
 
     inquirySuccess.hidden = true;
     inquiryForm.hidden = false;
@@ -563,7 +558,7 @@
     const name = String(formData.get("name") || "").trim();
     const contact = String(formData.get("contact") || "").trim();
     const discipline = String(formData.get("discipline") || "").trim();
-    const pkg = String(formData.get("package") || "").trim();
+    const coverage = String(formData.get("coverage") || "").trim();
     const date = String(formData.get("date") || "").trim() || "Flexible";
     const location = String(formData.get("location") || "").trim() || "Chandigarh / Jind";
     const notes = String(formData.get("notes") || "").trim();
@@ -579,7 +574,7 @@
       `Client: ${name}`,
       `Contact: ${contact}`,
       `Shoot Type: ${discipline}`,
-      `Package: ${pkg}`,
+      `Coverage: ${coverage}`,
       `Date: ${date}`,
       `City / Venue: ${location}`,
       `Notes: ${notes}`
